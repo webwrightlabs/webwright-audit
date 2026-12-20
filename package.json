@@ -1,0 +1,20 @@
+{
+  "name": "webwright-audit",
+  "version": "1.0.0",
+  "description": "A 10 second website health check for AI readiness, accessibility, speed, security and search. Command line, GitHub Action and a shareable HTML report. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Webwright Labs (https://webwrightlabs.com)",
+  "homepage": "https://github.com/webwrightlabs/webwright-audit",
+  "repository": { "type": "git", "url": "git+https://github.com/webwrightlabs/webwright-audit.git" },
+  "bin": { "webwright-audit": "bin/webwright-audit.mjs" },
+  "exports": { ".": "./src/audit.mjs" },
+  "files": ["bin", "src", "action.yml", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "keywords": ["website-audit", "accessibility", "wcag", "core-web-vitals", "security-headers", "seo", "ai-readiness", "github-action", "health-check", "cli"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "docs": "node tools/checks-table.mjs",
+    "demo": "node tools/build-demo.mjs"
+  }
+}

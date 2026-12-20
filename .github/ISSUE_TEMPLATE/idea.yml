@@ -1,0 +1,10 @@
+name: Idea or new check
+description: Suggest a check or a feature
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Webwright Audit do?
+    validations:
+      required: true

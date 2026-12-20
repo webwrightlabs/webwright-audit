@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: node tools/checks-table.mjs --check
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-demo.mjs
+      - name: Fixed demo page must score 100 in every automated area
+        run: node -e 'const r=require("./_site/reports/fixed.json"); for (const [k,v] of Object.entries(r.scores)) if (v!==100) { console.error(k, v); process.exit(1) }'
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run this repository's own Action against a public page
+        id: audit
+        uses: ./
+        with:
+          url: https://webwrightlabs.com/
+      - run: echo "Overall score ${{ steps.audit.outputs.overall }}"

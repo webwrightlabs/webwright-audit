@@ -1,0 +1,21 @@
+name: False alarm
+description: A check reported a problem that is not really there
+labels: [false alarm]
+body:
+  - type: input
+    id: check
+    attributes:
+      label: Which check?
+      placeholder: a11y.labels
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Address or a minimal HTML sample
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong

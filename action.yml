@@ -1,0 +1,60 @@
+name: Webwright Audit
+description: A 10 second website health check for AI readiness, accessibility, speed, security and search, in every pull request.
+author: Webwright Labs
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  url:
+    description: Address of the page to check, for example https://your-site.com
+    required: true
+  budget:
+    description: Minimum scores, for example "accessibility=90,security=80" or "80". The step fails when a score is below its budget.
+    required: false
+    default: ''
+  html-report:
+    description: Path for a standalone HTML report, uploaded as a workflow artifact when set
+    required: false
+    default: webwright-audit.html
+  summary:
+    description: Write the report to the job summary
+    required: false
+    default: 'true'
+outputs:
+  overall:
+    description: Overall score out of 100
+    value: ${{ steps.audit.outputs.overall }}
+  report-json:
+    description: Path to the JSON report
+    value: ${{ steps.audit.outputs.json }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - id: audit
+      shell: bash
+      env:
+        WWA_URL: ${{ inputs.url }}
+        WWA_BUDGET: ${{ inputs.budget }}
+        WWA_HTML: ${{ inputs.html-report }}
+        WEBWRIGHT_AUDIT_SUMMARY: ${{ inputs.summary }}
+      run: |
+        json="$RUNNER_TEMP/webwright-audit.json"
+        args=("$WWA_URL" --no-color --json-out "$json")
+        [ -n "$WWA_BUDGET" ] && args+=(--budget "$WWA_BUDGET")
+        [ -n "$WWA_HTML" ] && args+=(--html "$WWA_HTML")
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/webwright-audit.mjs" "${args[@]}"
+        code=$?
+        set -e
+        echo "json=$json" >> "$GITHUB_OUTPUT"
+        if [ -f "$json" ]; then echo "overall=$(node -e 'console.log(require(process.argv[1]).overall)' "$json")" >> "$GITHUB_OUTPUT"; fi
+        exit $code
+    - if: always() && inputs.html-report != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: webwright-audit-report
+        path: ${{ inputs.html-report }}
+        if-no-files-found: ignore
