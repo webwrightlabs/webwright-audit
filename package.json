@@ -1,6 +1,6 @@
 {
   "name": "webwright-audit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A 10 second website health check for AI readiness, accessibility, speed, security and search. Command line, GitHub Action and a shareable HTML report. No dependencies.",
   "type": "module",
   "license": "MIT",

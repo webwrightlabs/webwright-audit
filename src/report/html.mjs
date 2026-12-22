@@ -6,7 +6,7 @@ const word = { pass: 'Pass', warn: 'Improve', fail: 'Fix', info: 'Info' };
 
 function ring(label, n) {
   const r = 36, L = 2 * Math.PI * r, off = n == null ? L : L * (1 - n / 100);
-  return `<li class="score ${tone(n)}"><svg viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="${r}" class="track"/><circle cx="43" cy="43" r="${r}" class="bar" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 43 43)"/></svg><span class="num">${n ?? 'n/a'}</span><span class="lbl">${esc(label)}<span class="sr"> score ${n ?? 'not available'} out of 100</span></span></li>`;
+  return `<li class="score ${tone(n)}"><svg viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="${r}" class="track"/><circle cx="43" cy="43" r="${r}" class="bar" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 43 43)"/></svg><span class="num" aria-hidden="true">${n ?? 'n/a'}</span><span class="lbl">${esc(label)}<span class="sr"> score ${n ?? 'not available'} out of 100</span></span></li>`;
 }
 
 // A standalone, printable report. No external requests, so it opens offline and in CI artifacts.
@@ -16,11 +16,11 @@ export function html(r, { budget = null } = {}) {
   const sections = AREAS.map((area) => {
     const fs = r.findings.filter((f) => f.area === area).sort((a, b) => order[a.status] - order[b.status]);
     if (!fs.length) return '';
-    return `<section aria-labelledby="h-${area.replace(/\W+/g, '-').toLowerCase()}"><h2 id="h-${area.replace(/\W+/g, '-').toLowerCase()}">${esc(area)} <span class="pill ${tone(r.scores[area])}">${r.scores[area] ?? 'n/a'}</span></h2><ul class="findings">${fs
-      .map((f) => `<li class="f ${f.status}"><span class="st">${word[f.status]}</span><div><h3>${esc(f.label)}${f.ref ? ` <small>${esc(f.ref)}</small>` : ''}</h3><p>${esc(f.detail)}</p>${f.fix ? `<p class="fix"><strong>Fix:</strong> ${esc(f.fix)}</p>` : ''}</div></li>`)
+    return `<section aria-labelledby="h-${area.replace(/\W+/g, '-').toLowerCase()}"><h2 id="h-${area.replace(/\W+/g, '-').toLowerCase()}">${esc(area)} <span class="pill ${tone(r.scores[area])}"><span class="sr">score </span>${r.scores[area] ?? 'n/a'}<span class="sr"> out of 100</span></span></h2><ul class="findings">${fs
+      .map((f) => `<li class="f ${f.status}"><span class="st" aria-hidden="true">${word[f.status]}</span><div><h3><span class="sr">${word[f.status]}: </span>${esc(f.label)}${f.ref ? ` <small>${esc(f.ref)}</small>` : ''}</h3><p>${esc(f.detail)}</p>${f.fix ? `<p class="fix"><strong>Fix:</strong> ${esc(f.fix)}</p>` : ''}</div></li>`)
       .join('')}</ul></section>`;
   }).join('');
-  const budgetHtml = budget ? `<section aria-labelledby="h-budget"><h2 id="h-budget">Budget ${budget.ok ? '<span class="pill good">passed</span>' : '<span class="pill low">failed</span>'}</h2><ul class="findings">${budget.rows.map((b) => `<li class="f ${b.ok ? 'pass' : 'fail'}"><span class="st">${b.ok ? 'Pass' : 'Fix'}</span><div><h3>${esc(b.area)}</h3><p>Score ${b.got}, minimum ${b.min}.</p></div></li>`).join('')}</ul></section>` : '';
+  const budgetHtml = budget ? `<section aria-labelledby="h-budget"><h2 id="h-budget">Budget ${budget.ok ? '<span class="pill good">passed</span>' : '<span class="pill low">failed</span>'}</h2><ul class="findings">${budget.rows.map((b) => `<li class="f ${b.ok ? 'pass' : 'fail'}"><span class="st" aria-hidden="true">${b.ok ? 'Pass' : 'Fix'}</span><div><h3><span class="sr">${b.ok ? 'Pass' : 'Fix'}: </span>${esc(b.area)}</h3><p>Score ${b.got}, minimum ${b.min}.</p></div></li>`).join('')}</ul></section>` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,9 +31,9 @@ export function html(r, { budget = null } = {}) {
 <style>
 :root{--bg:#0b0e11;--panel:#12171c;--line:#232b33;--ink:#e9eef2;--mute:#a3afba;--good:#c6f24e;--mid:#f2b45a;--low:#ff7a6e}
 *{box-sizing:border-box}html{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{margin:0}a{color:var(--good)}a:focus-visible,summary:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+body{margin:0}a{color:var(--good)}a:focus-visible,summary:focus-visible{outline:3px solid var(--good);outline-offset:2px}main:focus{outline:none}
 .skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:var(--good);color:#0b0e11;padding:.5rem 1rem;z-index:2}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 header,main,footer{max-width:960px;margin:0 auto;padding:0 1.25rem}
 header{padding-top:2.5rem}.brand{display:flex;align-items:center;gap:.6rem;color:var(--mute);font-size:.9rem;letter-spacing:.02em}
 .brand b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--good);color:#0b0e11;font-weight:800}
@@ -58,7 +58,7 @@ h2{font-size:1.3rem;margin:2.2rem 0 .8rem;display:flex;align-items:center;gap:.6
 .cta p{margin:.2rem 0}.cta a{display:inline-block;margin-top:.8rem;background:var(--good);color:#0b0e11;font-weight:700;text-decoration:none;padding:.65rem 1.1rem;border-radius:10px}
 footer{color:var(--mute);font-size:.88rem;padding-bottom:3rem}
 @media (max-width:560px){.f{grid-template-columns:1fr}.st{justify-self:start}.overall{border-left:0}}
-@media print{html{background:#fff;color:#111}.scores,.f,.manual,.cta{background:#fff;border-color:#ccc}.f p,.lbl,.meta,footer{color:#333}.cta a{border:1px solid #111}}
+@media print{html{background:#fff;color:#111}.scores,.f,.manual,.cta{background:#fff;border-color:#ccc}.f p,.fix,.lbl,.meta,footer,.brand,.f h3 small,.manual small{color:#333!important}.fix strong,a,.pill,.st,.pass .st,.warn .st,.fail .st,.info .st{color:#111!important;background:#fff!important}.pill,.st{border:1px solid #111}.cta a{border:1px solid #111}}
 </style>
 </head>
 <body>
@@ -68,7 +68,7 @@ footer{color:var(--mute);font-size:.88rem;padding-bottom:3rem}
 <h1>${esc(host)}</h1>
 <p class="meta"><span>${esc(r.platform)}</span><span>first response ${r.responseMs} ms</span><span>${r.htmlKb} KB HTML</span><span>checked <time datetime="${esc(r.checkedAt)}">${esc(r.checkedAt.slice(0, 10))}</time></span></p>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
 <h2 class="sr">Scores</h2>
 <ul class="scores">${AREAS.map((a) => ring(a, r.scores[a])).join('')}${ring('Overall', r.overall).replace('class="score', 'class="score overall')}</ul>
 ${budgetHtml}

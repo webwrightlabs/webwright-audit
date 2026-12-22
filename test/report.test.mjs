@@ -22,10 +22,26 @@ test('HTML report escapes page content', () => {
 test('HTML report is itself accessible at the basics', () => {
   const out = html(broken);
   assert.match(out, /<html lang="en">/);
-  assert.match(out, /<main id="main">/);
+  assert.match(out, /<main id="main" tabindex="-1">/, 'the skip link target can take focus in every browser');
   assert.match(out, /Skip to content/);
   assert.equal((out.match(/<h1\b/g) || []).length, 1);
   assert.doesNotMatch(out, /<(script|link)\b[^>]*(src|href)="http/i, 'no external requests');
+});
+
+test('HTML report states each status and score in text, once', () => {
+  const out = html(broken);
+  assert.match(out, /<span class="st" aria-hidden="true">Fix<\/span><div><h3><span class="sr">Fix: <\/span>/, 'status is read with the heading, not twice');
+  assert.match(out, /<span class="num" aria-hidden="true">/, 'the visible score is not read twice');
+  assert.match(out, /<span class="sr">score <\/span>\d+<span class="sr"> out of 100<\/span>/, 'area headings say what the number is');
+});
+
+test('HTML report keeps readable contrast when printed', () => {
+  const print = html(broken).match(/@media print\{(.*)\}\s*<\/style>/s)[1];
+  for (const sel of ['.fix', '.fix strong', '.st', '.pill', '.brand', '.manual small']) {
+    assert.ok(print.includes(sel), `print styles override ${sel}`);
+  }
+  assert.match(print, /color:#333!important/);
+  assert.match(print, /color:#111!important;background:#fff!important/);
 });
 
 test('Markdown table cells cannot be broken by a pipe in page content', () => {

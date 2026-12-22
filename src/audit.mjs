@@ -3,7 +3,7 @@ import { analyse, score, AREAS } from './analyse.mjs';
 import { detectPlatform } from './platform.mjs';
 import { MANUAL } from './catalogue.mjs';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 // Builds the report object from collected data. Pure, so tests can drive it with fixtures.
 export function buildReport(c, { checkedAt = new Date().toISOString() } = {}) {

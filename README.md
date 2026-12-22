@@ -154,6 +154,26 @@ Every check has a failing and a passing example in [`test/rules.test.mjs`](test/
 
 Exit codes: `0` checked and budget met, `1` budget not met, `2` could not check.
 
+## Accessibility of the HTML report
+
+A tool that checks accessibility should pass its own test. The HTML report that `--html` writes was tested on 22 December 2026 in Chromium, on three real reports: one with findings, one clean, and one with a failed budget.
+
+| What we tested | Result |
+|---|---|
+| axe-core 4.14.1, WCAG 2.0, 2.1 and 2.2 Level A and AA rules | No violations on all three reports, on screen and with print styles applied |
+| Text contrast on screen | 4.5:1 or higher everywhere; score numbers are 15.4:1 on their panel |
+| Keyboard | Every link can be reached and used in reading order, with no keyboard trap |
+| Focus | Always visible, a 3 pixel outline with at least 13:1 contrast against its background |
+| Skip link | Leads straight to the main content |
+| Reflow and text spacing | Single column at 320 CSS pixels and at the width of 200% zoom, no sideways scrolling, and still intact with the WCAG 1.4.12 text spacing settings applied |
+| Print | Dark text on white, so the printed report keeps readable contrast |
+| Colour | Never the only signal: every finding says Fix, Improve, Info or Pass in words, and every score is a number in text |
+| Structure | One h1, a logical heading order, a main landmark, a named region per area, the page language set and a descriptive page title |
+| Score rings | Decorative and hidden from assistive technology; each score is also given as text, for example "score 50 out of 100" |
+| Moving parts | None: one static HTML file with no scripts, no animations, no time limits and no external requests |
+
+What this does not cover: the report was tested in Chromium only, and only the HTML report was tested, not the terminal output, the Markdown report or the Action summary. A test like this is evidence for the criteria above, not a claim that every WCAG criterion is met. If you find a barrier, please [open an issue](https://github.com/webwrightlabs/webwright-audit/issues/new) and we will fix it.
+
 ## Honest limits
 
 - It reads the HTML and headers the server sends. It does not run JavaScript or measure real visitor speed, so it is a quick check, not a full audit.
